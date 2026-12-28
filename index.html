@@ -1669,6 +1669,137 @@
       .holiday-bulb { width: 6px; height: 9px; }
     }
 
+    /* ── Mensaje de bienvenida ───────────────── */
+    /* Aparece cuando el preloader termina de irse, se luce unos segundos
+       y se desvanece solo. Cualquier clic, tecla o scroll lo cierra antes. */
+    .holiday-greet-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9998;              /* debajo del preloader (9999) */
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(26, 26, 46, 0.88);
+      -webkit-backdrop-filter: blur(7px);
+      backdrop-filter: blur(7px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.75s ease, visibility 0.75s ease;
+    }
+    html[data-holiday="on"] .holiday-greet-overlay { display: flex; }
+    .holiday-greet-overlay.show { opacity: 1; visibility: visible; }
+    .holiday-greet-overlay.gone {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .holiday-greet-card {
+      position: relative;
+      max-width: 680px;
+    }
+    .holiday-greet-card > * { opacity: 0; }
+
+    .hg-mark {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: clamp(3.2rem, 11vw, 5.6rem);
+      line-height: 1;
+      letter-spacing: 0.06em;
+      color: var(--rust);
+    }
+    .hg-lead {
+      margin-top: 0.9rem;
+      font-size: clamp(0.68rem, 2.4vw, 0.8rem);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(253, 246, 236, 0.55);
+    }
+    .hg-rule {
+      display: block;
+      width: 0;
+      height: 1px;
+      margin: 1.1rem auto;
+      background: linear-gradient(90deg, transparent, var(--rust), transparent);
+    }
+    .hg-main {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: clamp(1.35rem, 5vw, 2.5rem);
+      line-height: 1.3;
+      color: var(--cream);
+      /* Reparte el texto en líneas parejas en vez de dejar "2027" solo */
+      text-wrap: balance;
+    }
+    .hg-hint {
+      margin-top: 1.8rem;
+      font-size: 0.66rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(253, 246, 236, 0.3);
+    }
+
+    /* Copos decorativos dentro del mensaje */
+    .hg-flake {
+      position: absolute;
+      top: -10px;
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.5);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .hg-flake:nth-child(1) { left: 6%;  font-size: 0.85rem; }
+    .hg-flake:nth-child(2) { left: 24%; font-size: 1.15rem; }
+    .hg-flake:nth-child(3) { left: 48%; font-size: 0.75rem; }
+    .hg-flake:nth-child(4) { left: 71%; font-size: 1.05rem; }
+    .hg-flake:nth-child(5) { left: 91%; font-size: 0.9rem; }
+
+    /* Entradas escalonadas, que arrancan al añadirse .show */
+    .holiday-greet-overlay.show .hg-mark  { animation: hgMarkIn 0.95s cubic-bezier(.2,.8,.2,1) 0.05s both; }
+    .holiday-greet-overlay.show .hg-lead  { animation: hgIn 0.8s ease 0.5s both; }
+    .holiday-greet-overlay.show .hg-rule  { animation: hgRuleIn 0.9s ease 0.65s both; }
+    .holiday-greet-overlay.show .hg-main  { animation: hgIn 0.9s ease 0.8s both; }
+    .holiday-greet-overlay.show .hg-hint  { animation: hgIn 0.8s ease 1.6s both; }
+    .holiday-greet-overlay.show .hg-flake { animation: hgFlakeFall 3.4s linear 0.6s infinite; }
+    .holiday-greet-overlay.show .hg-flake:nth-child(2) { animation-delay: 1.1s; }
+    .holiday-greet-overlay.show .hg-flake:nth-child(3) { animation-delay: 0.2s; }
+    .holiday-greet-overlay.show .hg-flake:nth-child(4) { animation-delay: 1.7s; }
+    .holiday-greet-overlay.show .hg-flake:nth-child(5) { animation-delay: 0.85s; }
+
+    @keyframes hgIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes hgMarkIn {
+      0%   { opacity: 0; transform: translateY(12px) scale(0.84); }
+      65%  { opacity: 1; transform: translateY(0) scale(1.05); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes hgRuleIn {
+      from { opacity: 0; width: 0; }
+      to   { opacity: 1; width: 150px; }
+    }
+    @keyframes hgFlakeFall {
+      0%   { opacity: 0; transform: translateY(-10px) rotate(0deg); }
+      12%  { opacity: 0.6; }
+      88%  { opacity: 0.4; }
+      100% { opacity: 0; transform: translateY(190px) rotate(190deg); }
+    }
+
+    /* Sin movimiento: solo aparece y desaparece, sin desplazamientos */
+    @media (prefers-reduced-motion: reduce) {
+      .holiday-greet-overlay.show .hg-mark,
+      .holiday-greet-overlay.show .hg-lead,
+      .holiday-greet-overlay.show .hg-main,
+      .holiday-greet-overlay.show .hg-hint { animation: hgFade 0.6s ease both; }
+      .holiday-greet-overlay.show .hg-rule { animation: hgFade 0.6s ease both; width: 150px; }
+      .holiday-greet-overlay.show .hg-flake { animation: none; opacity: 0; }
+      @keyframes hgFade { from { opacity: 0; } to { opacity: 1; } }
+    }
+
     /* Sin movimiento para quien lo pide: la nieve se dibuja quieta
        (lo resuelve el script) y las luces dejan de parpadear. */
     @media (prefers-reduced-motion: reduce) {
@@ -1688,6 +1819,22 @@
   </div>
   <div class="preloader-bar"></div>
   <span class="preloader-text" data-es="Cargando" data-en="Loading">Cargando</span>
+</div>
+
+<!-- Mensaje de bienvenida navideño -->
+<div class="holiday-greet-overlay" id="holidayGreetOverlay" role="status">
+  <div class="holiday-greet-card">
+    <span class="hg-flake" aria-hidden="true">❄</span>
+    <span class="hg-flake" aria-hidden="true">❅</span>
+    <span class="hg-flake" aria-hidden="true">❆</span>
+    <span class="hg-flake" aria-hidden="true">❄</span>
+    <span class="hg-flake" aria-hidden="true">❅</span>
+    <p class="hg-mark">ED</p>
+    <p class="hg-lead" data-es="les desea" data-en="wishes you">les desea</p>
+    <span class="hg-rule" aria-hidden="true"></span>
+    <p class="hg-main" id="holidayGreetMain">Felices Fiestas y próspero Año Nuevo</p>
+    <p class="hg-hint" data-es="Toca para continuar" data-en="Tap to continue">Toca para continuar</p>
+  </div>
 </div>
 
 <!-- ══════════════════════════════════════════
@@ -2675,6 +2822,58 @@
       bulb.style.setProperty('--bulb', colors[i % colors.length]);
       bulb.style.animationDelay = (i * 0.13).toFixed(2) + 's';
       lights.appendChild(bulb);
+    }
+  }
+
+  // ── Mensaje de bienvenida ──────────────────────────────────────
+  var overlay = document.getElementById('holidayGreetOverlay');
+  var greetMain = document.getElementById('holidayGreetMain');
+
+  if (greetMain) {
+    var ges = 'Felices Fiestas y próspero Año Nuevo ' + newYear;
+    var gen = 'Happy Holidays and a prosperous ' + newYear;
+    greetMain.setAttribute('data-es', ges);
+    greetMain.setAttribute('data-en', gen);
+    greetMain.textContent = document.documentElement.lang === 'en' ? gen : ges;
+  }
+
+  if (overlay) {
+    var closeEvents = ['click', 'keydown', 'wheel', 'touchstart', 'scroll'];
+    var hideTimer = null;
+    var closed = false;
+
+    function hideGreeting() {
+      if (closed) return;
+      closed = true;
+      clearTimeout(hideTimer);
+      overlay.classList.remove('show');
+      overlay.classList.add('gone');
+      closeEvents.forEach(function (ev) { window.removeEventListener(ev, hideGreeting); });
+    }
+
+    function showGreeting() {
+      overlay.classList.add('show');
+      // Se puede cerrar antes con cualquier interacción.
+      closeEvents.forEach(function (ev) {
+        window.addEventListener(ev, hideGreeting, { passive: true });
+      });
+      hideTimer = setTimeout(hideGreeting, reduceMotion ? 2800 : 4200);
+    }
+
+    // Espera a que el preloader acabe de desvanecerse, para que no se pisen.
+    var pre = document.getElementById('preloader');
+    var started = false;
+    function begin() { if (!started) { started = true; showGreeting(); } }
+
+    if (!pre || pre.classList.contains('done')) {
+      setTimeout(begin, 150);
+    } else {
+      var obs = new MutationObserver(function () {
+        if (pre.classList.contains('done')) { obs.disconnect(); setTimeout(begin, 620); }
+      });
+      obs.observe(pre, { attributes: true, attributeFilter: ['class'] });
+      // Red de seguridad por si el preloader nunca se marcara como listo.
+      setTimeout(function () { obs.disconnect(); begin(); }, 4600);
     }
   }
 
